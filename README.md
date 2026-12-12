@@ -8,3 +8,7 @@ npm test
 ```
 
 All money is handled as integer cents.
+
+## Deploys
+
+Every merge to `main` is deployed to production. Logs are JSON lines; each line carries the `release` SHA.
