@@ -2,6 +2,7 @@ import { HttpError } from './errors.js';
 
 const CODES = {
   WELCOME10: { kind: 'percent', percent: 10 },
+  EMBER25: { kind: 'percent', percent: 25 },
   FIVEOFF: { kind: 'fixed', amountCents: 500 },
   FREESHIP: { kind: 'free_shipping' },
 };
