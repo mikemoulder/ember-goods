@@ -1,6 +1,6 @@
 import { appendFileSync } from 'node:fs';
 
-// Structured JSON-lines logger. Writes to LOG_FILE when set, else stdout.
+// Structured JSON-lines logger (one event per line, includes release SHA). Writes to LOG_FILE when set, else stdout.
 const file = process.env.LOG_FILE;
 const release = process.env.RELEASE_SHA ?? 'dev';
 
