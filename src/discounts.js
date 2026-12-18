@@ -8,9 +8,11 @@ const CODES = {
 };
 
 // Returns the discount for a code, or null when no code was given.
+const normalize = (code) => code.trim().toUpperCase();
+
 export function lookupDiscount(code) {
-  if (code === undefined || code === null || code === '') return null;
-  const normalized = String(code).trim().toUpperCase();
+  if (code === undefined || code === '') return null;
+  const normalized = normalize(code);
   const discount = CODES[normalized];
   if (!discount) throw new HttpError(400, 'invalid_discount', `Unknown discount code "${code}"`);
   return { code: normalized, ...discount };
