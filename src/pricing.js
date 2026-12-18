@@ -24,21 +24,33 @@ export function taxRate(region) {
   return rate;
 }
 
+const toDollars = (cents) => cents / 100;
+const toCents = (dollars) => dollars * 100;
+
 export function quote({ items, discountCode, region }) {
   const lines = resolveLines(items);
   const discount = lookupDiscount(discountCode);
-  const subtotalCents = lines.reduce((sum, l) => sum + l.lineCents, 0);
+  const subtotal = lines.reduce((sum, l) => sum + toDollars(l.lineCents), 0);
 
-  let discountCents = 0;
-  if (discount?.kind === 'percent') discountCents = Math.round((subtotalCents * discount.percent) / 100);
-  if (discount?.kind === 'fixed') discountCents = Math.min(discount.amountCents, subtotalCents);
+  let discountAmount = 0;
+  if (discount?.kind === 'percent') discountAmount = subtotal * (discount.percent / 100);
+  if (discount?.kind === 'fixed') discountAmount = Math.min(toDollars(discount.amountCents), subtotal);
 
-  const taxableCents = subtotalCents - discountCents;
-  const taxCents = Math.round(taxableCents * taxRate(region));
+  const taxable = subtotal - discountAmount;
+  const tax = taxable * taxRate(region);
 
-  const freeShipping = discount?.kind === 'free_shipping' || taxableCents >= config.freeShippingThresholdCents;
-  const shippingCents = freeShipping ? 0 : config.shippingFlatCents;
+  const freeShipping = discount?.kind === 'free_shipping' || toCents(taxable) >= config.freeShippingThresholdCents;
+  const shipping = freeShipping ? 0 : toDollars(config.shippingFlatCents);
 
-  const totalCents = taxableCents + taxCents + shippingCents;
-  return { lines, discount, subtotalCents, discountCents, taxCents, shippingCents, totalCents, currency: config.currency };
+  const total = taxable + tax + shipping;
+  return {
+    lines,
+    discount,
+    subtotalCents: toCents(subtotal),
+    discountCents: toCents(discountAmount),
+    taxCents: toCents(tax),
+    shippingCents: toCents(shipping),
+    totalCents: toCents(total),
+    currency: config.currency,
+  };
 }
